@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RawFetch · Gyx Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #111118;
+      --surface2:  #18181f;
+      --border:    #2a2a3a;
+      --border2:   #3a3a50;
+      --accent:    #7c6dfa;
+      --accent2:   #a78bfa;
+      --accent3:   #c4b5fd;
+      --glow:      rgba(124,109,250,0.25);
+      --glow2:     rgba(124,109,250,0.08);
+      --text:      #e8e8f0;
+      --text2:     #9090a8;
+      --text3:     #5a5a72;
+      --success:   #34d399;
+      --error:     #f87171;
+      --warning:   #fbbf24;
+      --radius:    14px;
+      --radius2:   8px;
+    }
+
+    /* ─── RESET ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ─── BG GRID ─────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── BG ORBS ─────────────────────────────────────────── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: rgba(124,109,250,0.12);
+      top: -200px; left: -150px;
+      animation: orb-float 8s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: rgba(167,139,250,0.08);
+      bottom: -100px; right: -100px;
+      animation: orb-float 10s ease-in-out infinite reverse;
+    }
+    @keyframes orb-float {
+      0%,100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(30px) scale(1.05); }
+    }
+
+    /* ─── WRAPPER ────────────────────────────────────────── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+    }
+
+    /* ─── MUSIC BTN ──────────────────────────────────────── */
+    #music-btn {
+      position: fixed;
+      top: 20px; right: 20px;
+      z-index: 100;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text2);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      transition: all 0.3s;
+      backdrop-filter: blur(12px);
+    }
+    #music-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 16px var(--glow);
+      transform: scale(1.08);
+    }
+    #music-btn.playing {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 20px var(--glow);
+    }
+    #music-btn.playing .music-icon { animation: spin 3s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── HEADER ─────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 52px;
+      margin-top: 24px;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glow2);
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .logo-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.4; }
+    }
+    .site-title {
+      font-size: clamp(48px, 10vw, 80px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    .site-sub {
+      color: var(--text2);
+      font-size: 16px;
+      font-weight: 400;
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ─── CARD ───────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.6;
+    }
+    .card:focus-within {
+      border-color: var(--border2);
+      box-shadow: 0 0 40px var(--glow2);
+    }
+
+    /* ─── LABEL ──────────────────────────────────────────── */
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    /* ─── INPUT ROW ──────────────────────────────────────── */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .url-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 13px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .url-input::placeholder { color: var(--text3); }
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow2);
+    }
+    .clear-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      color: var(--text3);
+      width: 44px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .clear-btn:hover { border-color: var(--error); color: var(--error); }
+
+    /* ─── HINT ───────────────────────────────────────────── */
+    .hint {
+      font-size: 11px;
+      color: var(--text3);
+      margin-bottom: 20px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── FETCH BTN ──────────────────────────────────────── */
+    .fetch-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent) 0%, #5b4fde 100%);
+      border: none;
+      border-radius: var(--radius2);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .fetch-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .fetch-btn:hover:not(:disabled)::before { opacity: 1; }
+    .fetch-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(124,109,250,0.4);
+    }
+    .fetch-btn:active:not(:disabled) { transform: translateY(0); }
+    .fetch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ─── RIPPLE ─────────────────────────────────────────── */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0);
+      animation: ripple-anim 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* ─── CLICK BURST ────────────────────────────────────── */
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .burst-particle {
+      position: absolute;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      transform-origin: center;
+      animation: burst-anim 0.6s ease-out forwards;
+    }
+    @keyframes burst-anim {
+      0%   { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    .burst-line {
+      position: absolute;
+      height: 2px;
+      border-radius: 2px;
+      transform-origin: left center;
+      animation: line-anim 0.5s ease-out forwards;
+    }
+    @keyframes line-anim {
+      0%   { transform: rotate(var(--rot)) scaleX(0); opacity: 1; left: 0; width: 30px; }
+      50%  { transform: rotate(var(--rot)) scaleX(1); opacity: 1; }
+      100% { transform: rotate(var(--rot)) scaleX(0); opacity: 0; left: 30px; }
+    }
+
+    /* ─── DIVIDER ────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 24px 0;
+    }
+
+    /* ─── STATUS AREA ────────────────────────────────────── */
+    #status-area {
+      display: none;
+    }
+    #status-area.visible { display: block; }
+
+    .status-box {
+      border-radius: var(--radius2);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .status-box.loading {
+      background: rgba(124,109,250,0.08);
+      border: 1px solid rgba(124,109,250,0.2);
+      color: var(--accent3);
+    }
+    .status-box.success {
+      background: rgba(52,211,153,0.08);
+      border: 1px solid rgba(52,211,153,0.2);
+      color: var(--success);
+    }
+    .status-box.error {
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      color: var(--error);
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(124,109,250,0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── RESULT CARD ────────────────────────────────────── */
+    #result-area {
+      display: none;
+      margin-top: 20px;
+    }
+    #result-area.visible { display: block; }
+
+    .result-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      overflow: hidden;
+    }
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .result-filename {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .result-meta {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .meta-chip {
+      background: var(--glow2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: var(--text2);
+      white-space: nowrap;
+    }
+    .meta-chip span {
+      color: var(--accent3);
+      font-weight: 600;
+    }
+
+    /* ─── PREVIEW ────────────────────────────────────────── */
+    .preview-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s;
+      user-select: none;
+    }
+    .preview-toggle:hover { color: var(--text); }
+    .preview-toggle .chevron {
+      transition: transform 0.25s;
+      font-size: 10px;
+    }
+    .preview-toggle.open .chevron { transform: rotate(180deg); }
+    .preview-toggle.open { border-bottom-color: var(--border); }
+
+    .preview-box {
+      display: none;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border2) transparent;
+    }
+    .preview-box.visible { display: block; }
+    .preview-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .preview-fade {
+      text-align: center;
+      padding: 12px;
+      font-size: 11px;
+      color: var(--text3);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── ACTION BUTTONS ─────────────────────────────────── */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .action-btn {
+      padding: 11px 16px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text2);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--glow2);
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--accent), #5b4fde);
+      border-color: transparent;
+      color: #fff;
+    }
+    .action-btn.primary:hover {
+      box-shadow: 0 4px 20px rgba(124,109,250,0.4);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+    .action-btn .icon { font-size: 15px; }
+
+    /* ─── HISTORY ─────────────────────────────────────────── */
+    .history-section {
+      width: 100%;
+      max-width: 640px;
+      margin-top: 24px;
+    }
+    .history-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .history-item:hover {
+      border-color: var(--border2);
+      background: var(--surface2);
+    }
+    .history-item .h-icon { font-size: 14px; color: var(--text3); flex-shrink: 0; }
+    .history-item .h-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .history-item .h-del {
+      color: var(--text3);
+      font-size: 14px;
+      flex-shrink: 0;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.2s;
+    }
+    .history-item .h-del:hover { color: var(--error); }
+
+    /* ─── WATERMARK ──────────────────────────────────────── */
+    .watermark {
+      margin-top: 60px;
+      text-align: center;
+    }
+    .watermark-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .watermark-logo {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--text3), var(--text2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .watermark-logo span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .watermark-line {
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    }
+    .watermark-sub {
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── TOAST ──────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      color: var(--text);
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+      opacity: 0;
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ─── MOBILE ─────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .action-row { grid-template-columns: 1fr; }
+      .result-meta { display: none; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BG ORBS -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- MUSIC BUTTON -->
+<button id="music-btn" title="Musik On/Off" onclick="toggleMusic()">
+  <span class="music-icon">♪</span>
+</button>
+
+<!-- AUDIO -->
+<audio id="bg-music" loop preload="none">
+  <source src="assets/music.mp3" type="audio/mpeg" />
+</audio>
+<audio id="sfx-click" preload="auto">
+  <source src="assets/click.mp3" type="audio/mpeg" />
+</audio>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- WRAPPER -->
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-badge">Gyx Studio · Web Tool</div>
+    <h1 class="site-title">RawFetch</h1>
+    <p class="site-sub">Ambil kode dari GitHub Raw URL dan simpan sebagai file .txt — langsung dari browser.</p>
+  </header>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+
+    <!-- INPUT -->
+    <div class="field-label">GitHub Raw URL</div>
+    <div class="input-row">
+      <input
+        type="url"
+        id="url-input"
+        class="url-input"
+        placeholder="https://raw.githubusercontent.com/..."
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <button class="clear-btn" onclick="clearInput()" title="Hapus">✕</button>
+    </div>
+    <div class="hint">Hanya mendukung raw.githubusercontent.com · Repo harus publik</div>
+
+    <!-- FETCH BUTTON -->
+    <button class="fetch-btn" id="fetch-btn" onclick="handleFetch(event)">
+      ↓ &nbsp; Ambil Kode
+    </button>
+
+    <!-- DIVIDER -->
+    <div class="divider"></div>
+
+    <!-- STATUS -->
+    <div id="status-area">
+      <div class="status-box loading" id="status-loading" style="display:none">
+        <div class="spinner"></div>
+        <span>Mengambil kode dari GitHub...</span>
+      </div>
+      <div class="status-box error" id="status-error" style="display:none">
+        <span>⚠</span>
+        <span id="error-msg">Terjadi kesalahan.</span>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-area">
+      <div class="result-card">
+
+        <!-- RESULT HEADER -->
+        <div class="result-header">
+          <span class="result-filename" id="result-filename">—</span>
+          <div class="result-meta">
+            <div class="meta-chip"><span id="line-count">0</span> baris</div>
+            <div class="meta-chip"><span id="file-size">0</span> KB</div>
+          </div>
+        </div>
+
+        <!-- PREVIEW TOGGLE -->
+        <div class="preview-toggle" id="preview-toggle" onclick="togglePreview()">
+          <span class="chevron">▼</span>
+          <span>Preview 30 baris pertama</span>
+        </div>
+        <div class="preview-box" id="preview-box">
+          <pre class="preview-code" id="preview-code"></pre>
+          <div class="preview-fade" id="preview-fade"></div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-row">
+          <button class="action-btn" onclick="copyAll()">
+            <span class="icon">⎘</span> Salin Semua
+          </button>
+          <button class="action-btn primary" onclick="downloadFile()">
+            <span class="icon">↓</span> Download .txt
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /card -->
+
+  <!-- HISTORY -->
+  <div class="history-section" id="history-section" style="display:none">
+    <div class="history-title">Riwayat URL</div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <!-- WATERMARK -->
+  <div class="watermark">
+    <div class="watermark-inner">
+      <div class="watermark-line"></div>
+      <div class="watermark-logo"><span>Gyx</span> Studio</div>
+      <div class="watermark-sub">RawFetch · © 2025</div>
+      <div class="watermark-line"></div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let rawContent   = '';
+let rawFilename  = '';
+let musicPlaying = false;
+const HISTORY_KEY = 'rawfetch_history';
+const MAX_HISTORY = 5;
+
+/* ═══════════════════════════════════════════════════════
+   SOUND FX
+═══════════════════════════════════════════════════════ */
+function playClick() {
+  const sfx = document.getElementById('sfx-click');
+  if (!sfx) return;
+  sfx.currentTime = 0;
+  sfx.volume = 0.35;
+  sfx.play().catch(() => {});
+}
+
+/* ═══════════════════════════════════════════════════════
+   BURST EFFECT
+═══════════════════════════════════════════════════════ */
+function spawnBurst(x, y) {
+  const container = document.createElement('div');
+  container.className = 'burst';
+  container.style.left = x + 'px';
+  container.style.top  = y + 'px';
+  document.body.appendChild(container);
+
+  const colors = ['#7c6dfa','#a78bfa','#c4b5fd','#818cf8','#fff'];
+
+  // Particles
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('div');
+    p.className = 'burst-particle';
+    const angle  = (i / 10) * Math.PI * 2;
+    const dist   = 40 + Math.random() * 40;
+    const tx     = Math.cos(angle) * dist;
+    const ty     = Math.sin(angle) * dist;
+    const color  = colors[i % colors.length];
+    p.style.cssText = `
+      background: ${color};
+      box-shadow: 0 0 6px ${color};
+      left: -3px; top: -3px;
+      --tx: ${tx}px;
+      --ty: ${ty}px;
+      animation-delay: ${Math.random() * 0.1}s;
+      animation-duration: ${0.4 + Math.random() * 0.3}s;
+    `;
+    container.appendChild(p);
+  }
+
+  // Lines (light-saber style)
+  const lineAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+  lineAngles.forEach(rot => {
+    const line = document.createElement('div');
+    line.className = 'burst-line';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    line.style.cssText = `
+      background: linear-gradient(90deg, ${color}, transparent);
+      box-shadow: 0 0 4px ${color};
+      left: 0px; top: -1px;
+      --rot: ${rot}deg;
+      animation-delay: ${Math.random() * 0.05}s;
+    `;
+    container.appendChild(line);
+  });
+
+  setTimeout(() => container.remove(), 900);
+}
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL CLICK LISTENER
+═══════════════════════════════════════════════════════ */
+document.addEventListener('click', function(e) {
+  // Exclude music btn & clear btn to avoid double effect
+  if (e.target.closest('#music-btn')) return;
+  playClick();
+  spawnBurst(e.clientX, e.clientY);
+});
+
+/* ═══════════════════════════════════════════════════════
+   MUSIC
+═══════════════════════════════════════════════════════ */
+function toggleMusic() {
+  const audio = document.getElementById('bg-music');
+  const btn   = document.getElementById('music-btn');
+  if (musicPlaying) {
+    audio.pause();
+    btn.classList.remove('playing');
+    musicPlaying = false;
+    showToast('🔇 Musik dimatikan');
+  } else {
+    audio.volume = 0.4;
+    audio.play().then(() => {
+      btn.classList.add('playing');
+      musicPlaying = true;
+      showToast('🎵 Musik dinyalakan');
+    }).catch(() => {
+      showToast('⚠ Tambahkan file music.mp3 di folder assets/');
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   FETCH LOGIC
+═══════════════════════════════════════════════════════ */
+function validateUrl(url) {
+  try {
+    const u = new URL(url.trim());
+    if (u.hostname !== 'raw.githubusercontent.com') return false;
+    if (!u.pathname || u.pathname === '/') return false;
+    return true;
+  } catch { return false; }
+}
+
+function getFilename(url) {
+  try {
+    const parts = new URL(url).pathname.split('/').filter(Boolean);
+    const raw   = parts[parts.length - 1] || 'output';
+    // Add .txt only if no extension
+    return raw.includes('.') ? raw + '.txt' : raw + '.txt';
+  } catch {
+    return 'output.txt';
+  }
+}
+
+async function handleFetch(e) {
+  const btn   = document.getElementById('fetch-btn');
+  const input = document.getElementById('url-input');
+  const url   = input.value.trim();
+
+  if (!validateUrl(url)) {
+    showStatus('error', 'URL tidak valid. Gunakan format raw.githubusercontent.com');
+    shakeInput();
+    return;
+  }
+
+  // UI: loading
+  setStatus('loading');
+  btn.disabled = true;
+  btn.textContent = '⏳  Mengambil...';
+  hideResult();
+
+  try {
+    const res = await fetch(url);
+    if (res.status === 404) throw new Error('File tidak ditemukan (404). Pastikan repo publik dan URL benar.');
+    if (res.status === 403) throw new Error('Akses ditolak (403). Repo mungkin private.');
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+
+    const text = await res.text();
+    rawContent  = text;
+    rawFilename = getFilename(url);
+
+    const lines    = text.split('\n');
+    const sizeKB   = (new Blob([text]).size / 1024).toFixed(1);
+    const preview  = lines.slice(0, 30).join('\n');
+    const hasMore  = lines.length > 30;
+
+    // Populate result
+    document.getElementById('result-filename').textContent = rawFilename;
+    document.getElementById('line-count').textContent      = lines.length.toLocaleString();
+    document.getElementById('file-size').textContent       = sizeKB;
+    document.getElementById('preview-code').textContent    = preview;
+    document.getElementById('preview-fade').textContent    = hasMore
+      ? `... dan ${(lines.length - 30).toLocaleString()} baris lainnya`
+      : '';
+
+    hideStatus();
+    showResult();
+    saveHistory(url);
+    renderHistory();
+    showToast('✅ Berhasil diambil!');
+
+  } catch (err) {
+    showStatus('error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '↓ &nbsp; Ambil Kode';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   STATUS HELPERS
+═══════════════════════════════════════════════════════ */
+function setStatus(type) {
+  const area = document.getElementById('status-area');
+  area.classList.add('visible');
+  document.getElementById('status-loading').style.display = type === 'loading' ? 'flex' : 'none';
+  document.getElementById('status-error').style.display   = 'none';
+}
+function showStatus(type, msg) {
+  const area = document.getElementById('status-area');
+  area.classList.add('visible');
+  document.getElementById('status-loading').style.display = 'none';
+  document.getElementById('status-error').style.display   = type === 'error' ? 'flex' : 'none';
+  if (msg) document.getElementById('error-msg').textContent = msg;
+}
+function hideStatus() {
+  document.getElementById('status-area').classList.remove('visible');
+  document.getElementById('status-loading').style.display = 'none';
+  document.getElementById('status-error').style.display   = 'none';
+}
+function showResult()  { document.getElementById('result-area').classList.add('visible'); }
+function hideResult()  { document.getElementById('result-area').classList.remove('visible'); }
+function shakeInput() {
+  const inp = document.getElementById('url-input');
+  inp.style.animation = 'none';
+  inp.offsetHeight; // reflow
+  inp.style.animation = 'shake 0.4s ease';
+}
+
+/* ═══════════════════════════════════════════════════════
+   PREVIEW TOGGLE
+═══════════════════════════════════════════════════════ */
+function togglePreview() {
+  const toggle = document.getElementById('preview-toggle');
+  const box    = document.getElementById('preview-box');
+  toggle.classList.toggle('open');
+  box.classList.toggle('visible');
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════════════════════ */
+function downloadFile() {
+  if (!rawContent) return;
+  const blob = new Blob([rawContent], { type: 'text/plain;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = rawFilename;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 File didownload!');
+}
+
+function copyAll() {
+  if (!rawContent) return;
+  navigator.clipboard.writeText(rawContent)
+    .then(() => showToast('⎘ Disalin ke clipboard!'))
+    .catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = rawContent;
+      ta.style.position = 'fixed';
+      ta.style.opacity  = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('⎘ Disalin ke clipboard!');
+    });
+}
+
+function clearInput() {
+  document.getElementById('url-input').value = '';
+  hideStatus();
+  hideResult();
+  rawContent = '';
+  rawFilename = '';
+}
+
+/* ═══════════════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════════════ */
+function saveHistory(url) {
+  let h = getHistory();
+  h = h.filter(u => u !== url);
+  h.unshift(url);
+  h = h.slice(0, MAX_HISTORY);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+}
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch { return []; }
+}
+function deleteHistory(url) {
+  let h = getHistory().filter(u => u !== url);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+  renderHistory();
+}
+function renderHistory() {
+  const h    = getHistory();
+  const sec  = document.getElementById('history-section');
+  const list = document.getElementById('history-list');
+  if (!h.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = h.map(url => `
+    <div class="history-item" onclick="loadHistory('${url.replace(/'/g,"\\'")}')">
+      <span class="h-icon">⌛</span>
+      <span class="h-url">${url}</span>
+      <span class="h-del" onclick="event.stopPropagation(); deleteHistory('${url.replace(/'/g,"\\'")}')">✕</span>
+    </div>
+  `).join('');
+}
+function loadHistory(url) {
+  document.getElementById('url-input').value = url;
+  handleFetch(new Event('click'));
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ENTER KEY
+═══════════════════════════════════════════════════════ */
+document.getElementById('url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleFetch(e);
+});
+
+/* ═══════════════════════════════════════════════════════
+   SHAKE CSS
+═══════════════════════════════════════════════════════ */
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+`;
+document.head.appendChild(shakeStyle);
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+renderHistory();
+</script>
+</body>
+</html>
