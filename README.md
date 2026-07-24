@@ -6,11 +6,12 @@ Web tool untuk mengambil kode dari GitHub Raw URL dan menyimpannya sebagai file 
 
 ```
 rawfetch/
-├── index.html          ← File utama (satu-satunya HTML)
+├── index.html          ← File utama
 ├── README.md           ← Dokumentasi ini
 └── assets/
-    ├── music.mp3       ← File musik background (loop) — isi sendiri
-    └── click.mp3       ← Sound efek klik — isi sendiri
+    ├── music.mp3       ← File musik background (loop) 
+    └── click.mp3       ← Sound efek klik
+```
 
 ## ✨ Fitur
 
